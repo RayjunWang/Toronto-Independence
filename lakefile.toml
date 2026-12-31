@@ -1,0 +1,21 @@
+name = "torontoIndependence"
+version = "1.0.0"
+defaultTargets = ["TorontoIndependence", "TorontoAudit"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "ConstructibleUniverse"
+srcDir = "vendor"
+globs = ["ConstructibleUniverse.+"]
+
+[[lean_lib]]
+name = "TorontoIndependence"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "TorontoAudit"
+moreLeanArgs = ["-DwarningAsError=true"]

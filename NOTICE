@@ -1,0 +1,16 @@
+Independence of the Hausdorff Toronto problem from ZFC
+https://github.com/RayjunWang/Toronto-Independence
+
+The project includes the following material released under Apache 2.0.
+
+The Constructible Universe in Lean 4
+Copyright (c) 2026 Zike Liu. All rights reserved.
+https://github.com/05-02-07/lean-constructible-universe/tree/7f5a7d03d63d9769172f17350bbe8303996e5b53
+The selected Lean files under vendor/ConstructibleUniverse are unmodified.
+Their original license is in vendor/LICENSE.
+
+Formal Conjectures
+Copyright 2026 The Formal Conjectures Authors.
+https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/Toronto.lean
+TorontoIndependence/Topology/TorontoGCH.lean restates the TorontoSpace
+class with an explicit universe and individual Mathlib imports.
