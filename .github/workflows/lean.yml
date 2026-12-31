@@ -1,0 +1,43 @@
+name: Lean proof
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: "4"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - name: Check out the requested revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install elan 4.5.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 4 --output elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz" | sha256sum --check -
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install the pinned toolchain and cache the required Mathlib modules
+        run: |
+          lean --version
+          python3 scripts/check_sources.py --mathlib > "$RUNNER_TEMP/modules.txt"
+          mapfile -t modules < "$RUNNER_TEMP/modules.txt"
+          lake exe cache get "${modules[@]}"
+      - name: Build the proof and audit every imported project declaration
+        run: |
+          lake --no-cache build
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+      - name: Replay the complete import closure in a fresh Lean kernel environment
+        run: lake env leanchecker --fresh --verbose TorontoAudit

@@ -1,0 +1,26 @@
+name: Source integrity
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the requested revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify dependency pins, local imports and vendored file hashes
+        run: python3 scripts/check_sources.py
+      - name: Compare all bundled library files with their upstream commit
+        run: |
+          curl --fail --location --retry 4 --output "$RUNNER_TEMP/constructible.tar.gz" \
+            https://codeload.github.com/05-02-07/lean-constructible-universe/tar.gz/7f5a7d03d63d9769172f17350bbe8303996e5b53
+          python3 scripts/check_sources.py "$RUNNER_TEMP/constructible.tar.gz"
